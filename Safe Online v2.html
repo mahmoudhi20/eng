@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en" style="--world:#7A3CFF">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Safe on the Net</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700;900&display=swap">
+<style>
+/* Concept: loud zine deck for a big hall. One idea per slide, huge type, flat colour "world" per part, hard ink shadows. */
+:root{
+  --ink:#15112B;--paper:#FFF6DD;--violet:#7A3CFF;--cyan:#2EDCFF;--pink:#FF4F9A;--lime:#C9FF2F;--sun:#FFD21F;
+  --world:#7A3CFF;
+  --display:'Bungee','Rubik',Impact,sans-serif;
+  --body:'Rubik',system-ui,sans-serif;
+  --shadow:6px 6px 0 #15112B;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{font-size:clamp(16px,.9vw + 9px,22px)}
+html.big{font-size:clamp(20px,1.3vw + 11px,30px)}
+html,body{height:100%}
+body{
+  margin:0;font-family:var(--body);font-size:1rem;line-height:1.4;font-weight:500;color:var(--ink);
+  background-color:var(--world);
+  background-image:radial-gradient(rgba(21,17,43,.16) 1.6px,transparent 1.7px);
+  background-size:22px 22px;transition:background-color .45s;overflow:hidden;
+}
+button{font-family:inherit;color:inherit}
+#app{height:100%;display:flex;flex-direction:column;position:relative}
+:focus-visible{outline:4px dashed var(--ink);outline-offset:3px}
+
+/* floating background shapes */
+.deco{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.deco i{position:absolute;display:block;opacity:.22;border:5px solid var(--ink)}
+.deco .d1{width:130px;height:130px;border-radius:50%;right:-30px;top:12%;animation:drift 9s ease-in-out infinite}
+.deco .d2{width:90px;height:90px;left:-24px;bottom:14%;transform:rotate(18deg);animation:drift 11s ease-in-out infinite reverse}
+.deco .d3{width:60px;height:60px;right:12%;bottom:6%;border-radius:50% 0 50% 0;animation:drift 8s ease-in-out infinite}
+@keyframes drift{50%{transform:translateY(-22px) rotate(14deg)}}
+
+.top{display:flex;align-items:center;gap:12px;padding:10px 16px 6px;position:relative;z-index:2}
+.segs{flex:1;display:flex;gap:3px;min-width:0}
+.seg{flex:1;min-width:0;height:10px;padding:0;border:2px solid var(--ink);background:var(--paper);cursor:pointer;border-radius:0}
+.seg[aria-current="true"]{background:var(--ink)}
+.seg.done{background:var(--sun)}
+.brand{font-family:var(--display);font-size:.85rem;background:var(--ink);color:var(--paper);padding:.2em .7em;white-space:nowrap}
+.brand b{color:var(--lime);font-weight:400}
+
+main{flex:1;min-height:0;position:relative;z-index:1}
+.slide{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:10px 20px 24px;scrollbar-width:thin}
+.slide:not([hidden]){display:flex;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{opacity:0;transform:translateY(22px) rotate(1.2deg)}}
+[data-world="violet"]{color:var(--paper)}
+.wrap{width:100%;max-width:1180px;margin:auto;display:flex;flex-direction:column;gap:22px}
+.center{text-align:center;align-items:center}
+
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;position:relative;z-index:2}
+.bar .mid{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.count{font-family:var(--display);font-size:.85rem;background:var(--paper);border:3px solid var(--ink);padding:.25em .7em;box-shadow:3px 3px 0 var(--ink);color:var(--ink);white-space:nowrap}
+
+h1,h2,h3,p{margin:0}
+.mega{font-family:var(--display);font-weight:400;font-size:clamp(2.8rem,10vw,7rem);line-height:1;color:var(--paper);text-shadow:6px 6px 0 var(--ink);overflow-wrap:anywhere}
+h2{font-family:var(--display);font-weight:400;font-size:clamp(1.9rem,4.6vw,3.6rem);line-height:1.12;text-wrap:balance}
+[data-world="violet"] h2{color:var(--paper);text-shadow:4px 4px 0 var(--ink)}
+h3{font-family:var(--display);font-weight:400;font-size:clamp(1.1rem,2.2vw,1.55rem);line-height:1.2}
+.lead{font-size:clamp(1.15rem,2.4vw,1.6rem);font-weight:700;max-width:34ch;line-height:1.3}
+.center .lead{margin-inline:auto}
+.hl{background:var(--sun);color:var(--ink);padding:0 .2em;box-decoration-break:clone;-webkit-box-decoration-break:clone;text-shadow:none}
+.hl.lime{background:var(--lime)}.hl.pink{background:var(--pink)}.hl.cyan{background:var(--cyan)}
+.small{font-size:.95rem}.muted{opacity:.8}
+
+.card{background:var(--paper);color:var(--ink);border:3px solid var(--ink);box-shadow:var(--shadow);border-radius:8px;padding:18px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.card p{font-size:1.05rem;font-weight:500}
+.ico{font-size:2.6rem;line-height:1}
+.tag{display:inline-block;align-self:flex-start;font-family:var(--display);font-size:.9rem;line-height:1.3;padding:.2em .7em;border:3px solid var(--ink);background:var(--sun);color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.tag.pink{background:var(--pink)}.tag.cyan{background:var(--cyan)}.tag.lime{background:var(--lime)}.tag.paper{background:var(--paper)}
+.rot-l{transform:rotate(-2.5deg)}.rot-r{transform:rotate(2.5deg)}
+.tilt-l{transform:rotate(-1.2deg)}.tilt-r{transform:rotate(1.2deg)}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.grid.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.grid>*{min-width:0}
+.slide:not([hidden]) .grid>*,.slide:not([hidden]) .agenda>*,.slide:not([hidden]) .stats>*{animation:pop .5s both}
+.grid>*:nth-child(2),.agenda>*:nth-child(2),.stats>*:nth-child(2){animation-delay:.07s}
+.grid>*:nth-child(3),.agenda>*:nth-child(3),.stats>*:nth-child(3){animation-delay:.14s}
+.grid>*:nth-child(4),.agenda>*:nth-child(4),.stats>*:nth-child(4){animation-delay:.21s}
+.grid>*:nth-child(5){animation-delay:.28s}.grid>*:nth-child(6){animation-delay:.35s}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{font-family:var(--display);font-size:1rem;line-height:1.2;padding:.6em 1.1em;border:3px solid var(--ink);background:var(--sun);color:var(--ink);box-shadow:4px 4px 0 var(--ink);cursor:pointer;border-radius:6px;transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 var(--ink)}
+.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+.btn.big{font-size:1.3rem}
+.btn.pink{background:var(--pink)}.btn.cyan{background:var(--cyan)}.btn.lime{background:var(--lime)}.btn.paper{background:var(--paper)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.mini{font-size:.8rem;padding:.4em .75em;box-shadow:3px 3px 0 var(--ink)}
+.btn[aria-pressed="true"]{background:var(--lime)}
+.big-n{font-family:var(--display);font-size:3.4rem;line-height:1;display:block}
+.stamp{font-family:var(--display);font-size:.85rem;border:3px solid var(--ink);padding:.15em .6em;display:inline-block;background:var(--paper);color:var(--ink);align-self:flex-start}
+.punch{font-family:var(--display);font-size:clamp(1.3rem,3.2vw,2.3rem);line-height:1.2;text-wrap:balance}
+
+/* cover */
+.cover{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px 32px;align-items:center}
+.cover>.left{display:flex;flex-direction:column;gap:16px;min-width:0;align-items:flex-start}
+.cover .mega{font-size:clamp(2.6rem,7.4vw,6rem)}
+.cover .marquee{grid-column:1/-1}
+.pcards{display:grid;gap:14px;min-width:0}
+.pcard{display:flex;align-items:center;gap:14px;background:var(--paper);color:var(--ink);border:3px solid var(--ink);box-shadow:var(--shadow);border-radius:8px;padding:8px 14px;min-width:0}
+.pcards .pcard:nth-child(odd){transform:rotate(-1deg)}.pcards .pcard:nth-child(even){transform:rotate(1deg)}
+.pcard .av{flex:none;width:72px;height:72px;display:block}
+.av svg,.av img{width:100%;height:100%;display:block}
+.av img{border-radius:50%;object-fit:cover;border:3px solid var(--ink)}
+.pcard b{display:block;font-size:1.2rem;line-height:1.2}
+.pcard small{display:block;font-size:.85rem;font-weight:700;opacity:.75}
+.pcard.host{background:var(--lime)}
+.host-badge{display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-size:1rem;background:var(--lime);color:var(--ink);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:.25em .8em;transform:rotate(-1.5deg)}
+.marquee{overflow:hidden;border-block:3px solid var(--ink);background:var(--sun);color:var(--ink);font-family:var(--display);font-size:1.05rem;white-space:nowrap}
+.track{display:inline-block;padding-block:4px;animation:slide 26s linear infinite}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* agenda */
+.agenda{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.agenda button{text-align:left;cursor:pointer;border:3px solid var(--ink);box-shadow:var(--shadow);padding:18px;border-radius:8px;color:var(--ink);display:flex;flex-direction:column;gap:6px;transition:transform .12s;min-width:0}
+.agenda button:hover{transform:rotate(1.5deg) translateY(-4px)}
+.agenda p{font-weight:700;font-size:1.05rem}
+.owner{font-family:var(--display);font-size:.8rem;background:var(--ink);color:var(--paper);padding:.15em .6em;align-self:flex-start}
+
+/* dividers */
+.divider .wrap{gap:26px}
+.dv{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.divnum{font-family:var(--display);font-size:clamp(6rem,22vw,13rem);line-height:.85;color:var(--ink)}
+.divtitle{font-family:var(--display);font-weight:400;font-size:clamp(2.2rem,7vw,5.4rem);line-height:1.05;color:var(--paper);-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;text-shadow:6px 6px 0 var(--ink);margin:0;overflow-wrap:anywhere;min-width:0}
+.divider .pcard{align-self:flex-start}
+.divider .pcard .av{width:96px;height:96px}
+.warn{border:4px solid var(--ink);background:repeating-linear-gradient(-45deg,var(--sun) 0 14px,var(--ink) 14px 28px);padding:6px 12px;font-family:var(--display);color:var(--ink);text-align:center;font-size:.95rem}
+.warn span{background:var(--sun);padding:0 .5em;display:inline-block}
+
+/* memes */
+.meme{margin:0;border:3px solid var(--ink);box-shadow:var(--shadow);background:var(--paper);display:grid;min-width:0;overflow:hidden;border-radius:6px}
+.meme.two{grid-template-columns:1fr 1fr}
+.art{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:6px;padding:10px;min-height:290px;min-width:0}
+.meme.two .art+.art{border-inline-start:3px solid var(--ink)}
+.art svg{width:110px;height:110px;flex:none}
+.cap{font-family:var(--display);font-size:clamp(.9rem,2vw,1.15rem);line-height:1.3;color:#fff;text-align:center;paint-order:stroke fill;-webkit-text-stroke:5px var(--ink);min-height:1.3em;margin:0;overflow-wrap:anywhere}
+.faces{display:flex;gap:10px}
+
+/* lab */
+.lab input{width:100%;font:inherit;font-size:1.4rem;font-weight:700;padding:.5em .7em;border:3px solid var(--ink);background:#fff;color:var(--ink);border-radius:6px}
+.meter{display:flex;gap:5px}
+.meter i{flex:1;height:26px;border:3px solid var(--ink);background:var(--paper)}
+.meter i.on{background:var(--c,var(--pink))}
+.checks{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));padding:0;margin:0;list-style:none}
+.checks li{font-weight:700;padding:6px 10px;border:2px solid var(--ink);background:#fff;color:var(--ink)}
+.checks li.ok{background:var(--lime)}
+.checks li::before{content:"✗ ";font-weight:900}
+.checks li.ok::before{content:"✓ "}
+.crack{font-family:var(--display);font-size:clamp(1.4rem,4.4vw,2.6rem);line-height:1.2}
+.ex{display:flex;flex-wrap:wrap;gap:8px}
+.ex button{font-family:var(--body);font-weight:700;font-size:.95rem;padding:.25em .8em;border:2px solid var(--ink);background:var(--cyan);cursor:pointer;border-radius:999px}
+.score{font-family:var(--display);font-size:1.05rem}
+
+/* quiz */
+.pw{font-family:var(--display);font-size:clamp(1.3rem,5vw,2.6rem);text-align:center;background:var(--ink);color:var(--lime);padding:.6em .3em;border-radius:8px;overflow-wrap:anywhere}
+.opts{display:grid;gap:10px}
+.opt{font:inherit;font-weight:700;font-size:1.1rem;text-align:left;padding:.7em 1em;border:3px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;border-radius:8px;box-shadow:3px 3px 0 var(--ink)}
+.opt:hover:not([disabled]){background:var(--sun)}
+.opt.good{background:var(--lime)}.opt.bad{background:var(--pink)}
+.opt[disabled]{cursor:default}
+.feedback{font-weight:700;padding:10px 12px;border:3px dashed var(--ink);background:var(--paper)}
+
+/* chips */
+.chips{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.chip{font:inherit;font-weight:700;font-size:1.05rem;text-align:left;padding:10px 14px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--ink);border-radius:8px;display:flex;gap:10px;align-items:flex-start;min-width:0}
+.chip::before{content:"";flex:none;width:24px;height:24px;border:3px solid var(--ink);background:#fff;margin-top:1px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.chip[aria-pressed="true"]::before{background:var(--lime);content:"✓";text-align:center;line-height:18px;color:var(--ink);font-weight:900}
+.bigbar{height:30px;border:3px solid var(--ink);background:var(--paper);position:relative}
+.bigbar>div{height:100%;width:0;background:var(--pink);transition:width .4s}
+input[type=range]{width:100%;accent-color:#15112B;height:36px}
+.stats{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.stats>div{min-width:0}
+.stats b{font-family:var(--display);font-weight:400;font-size:clamp(2rem,5.4vw,3.2rem);line-height:1.1;display:block;font-variant-numeric:tabular-nums}
+
+/* whack */
+.arena{position:relative;height:clamp(260px,42vh,380px);background:var(--ink);border:3px solid var(--ink);box-shadow:var(--shadow);overflow:hidden;border-radius:8px;background-image:radial-gradient(rgba(255,246,221,.18) 1.5px,transparent 1.6px);background-size:20px 20px;color:var(--paper)}
+.arena .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:16px;z-index:2;background:rgba(21,17,43,.88)}
+.notif{position:absolute;font:inherit;font-weight:900;font-size:1rem;padding:.5em .9em;background:var(--paper);color:var(--ink);border:3px solid var(--pink);box-shadow:3px 3px 0 var(--pink);border-radius:999px;cursor:pointer;white-space:nowrap;animation:pop .2s}
+.hud{display:flex;justify-content:space-between;gap:10px;font-family:var(--display);font-size:1.05rem;flex-wrap:wrap;align-items:center}
+.ring{width:46px;height:46px;transform:rotate(-90deg);flex:none}
+.ring circle{fill:none;stroke-width:5}
+.ring .bg{stroke:rgba(21,17,43,.2)}
+.ring .fg{stroke:var(--pink);stroke-linecap:round;stroke-dasharray:113.1;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear}
+
+/* scams */
+.say{font-weight:900;font-size:1.15rem;line-height:1.3}
+.say::before{content:"\201C"}.say::after{content:"\201D"}
+.move{border-top:3px dashed var(--ink);padding-top:8px;font-weight:700;font-size:1rem}
+.move b{background:var(--lime);padding:0 .3em}
+.mail{background:#fff;color:var(--ink);border:3px solid var(--ink);box-shadow:var(--shadow);border-radius:8px;overflow:hidden;min-width:0}
+.mail-h{background:#E8E4F5;padding:12px 14px;display:grid;gap:8px;border-bottom:3px solid var(--ink);overflow-wrap:anywhere}
+.mail-b{padding:14px;display:grid;gap:14px;font-size:1.1rem;overflow-wrap:anywhere}
+.mail p{margin:0}
+.flag{font:inherit;font-weight:700;text-align:left;color:var(--ink);background:transparent;border:0;border-bottom:3px dashed var(--pink);padding:0 2px;cursor:pointer;border-radius:0;overflow-wrap:anywhere}
+.flag:hover{background:var(--sun)}
+.flag.found{background:var(--lime);border-bottom-style:solid}
+.found-list{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.found-list li{border:3px solid var(--ink);background:#fff;padding:8px 12px;font-weight:700;font-size:.95rem;box-shadow:3px 3px 0 var(--ink)}
+
+.confetti{position:fixed;top:-20px;width:12px;height:18px;z-index:99;pointer-events:none;animation:fall 2.8s linear forwards;border:2px solid var(--ink)}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.rv-hide{visibility:hidden}
+.rv-in{animation:pop .45s cubic-bezier(.2,1.4,.4,1)!important}
+
+/* room vote panel */
+.votes{position:fixed;right:14px;bottom:78px;z-index:50;width:min(330px,calc(100vw - 28px));background:var(--paper);color:var(--ink);border:3px solid var(--ink);box-shadow:var(--shadow);border-radius:8px;padding:10px 12px;display:grid;gap:8px}
+.votes[hidden]{display:none!important}
+.votes-h{display:flex;justify-content:space-between;align-items:center;font-family:var(--display)}
+.vrow{display:grid;grid-template-columns:22px 1fr 40px auto;gap:8px;align-items:center}
+.vl{font-family:var(--display)}
+.vbar{height:22px;border:2px solid var(--ink);background:#fff}
+.vbar i{display:block;height:100%;width:0;background:var(--pink);transition:width .25s}
+.vrow:nth-child(3) .vbar i{background:var(--cyan)}
+.vrow:nth-child(4) .vbar i{background:var(--lime)}
+.vc{font-family:var(--display);text-align:right;font-variant-numeric:tabular-nums}
+.vbtns{display:flex;gap:4px}
+.vbtn{font:inherit;font-weight:900;font-size:.8rem;border:2px solid var(--ink);background:var(--sun);color:var(--ink);min-width:30px;height:30px;cursor:pointer;border-radius:4px;padding:0 4px}
+
+/* dark theme */
+html.dark body{color:var(--paper);background-image:radial-gradient(rgba(255,246,221,.07) 1.6px,transparent 1.7px)}
+html.dark{--shadow:6px 6px 0 #000}
+html.dark h2{color:var(--paper);text-shadow:4px 4px 0 #000}
+html.dark .divnum{color:var(--paper)}
+html.dark .ring .bg{stroke:rgba(255,246,221,.25)}
+html.dark .deco i{border-color:var(--paper)}
+
+@media (max-width:860px){.cover{grid-template-columns:1fr}}
+@media (max-width:520px){
+  #zoom,#rvBtn,#vBtn,#snd,#dk{display:none}
+  .art{min-height:300px}
+  .meme.two .art svg{width:84px;height:84px}
+  .brand{display:none}
+  .presenters{grid-template-columns:1fr}
+  .bar{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;padding:8px 10px}
+  .bar .btn{padding:.5em .65em;font-size:.8rem;border-width:2px;white-space:nowrap}
+  .bar .count{font-size:.75rem;padding:.2em .45em;border-width:2px}
+  .bar #prev{justify-self:start}.bar #next{justify-self:end}
+  .bar #fs{width:36px;height:36px;padding:0;font-size:0}
+  .bar #fs::after{content:"⛶";font-size:1.2rem}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="deco" aria-hidden="true"><i class="d1"></i><i class="d2"></i><i class="d3"></i></div>
+<div id="app">
+  <header class="top">
+    <div class="segs" id="segs" aria-label="Slides"></div>
+    <span class="brand">Safe Online · <span id="part">Intro</span> · <b id="who">Mahmoud Hisham</b></span>
+  </header>
+
+  <main id="deck">
+
+    <!-- 1 cover -->
+    <section class="slide" data-world="violet" data-noreveal aria-label="Cover">
+      <div class="wrap cover">
+        <div class="left">
+          <span class="tag pink rot-l">Memes · games · real tips</span>
+          <h1 class="mega">Safe<br>on the <span class="hl lime">Net</span></h1>
+          <p class="lead">Passwords. Scams. Bullying. Your phone.</p>
+          <span class="host-badge">🎤 Hosted by Mahmoud Hisham</span>
+          <button class="btn big" data-next type="button">Let's go →</button>
+        </div>
+        <div class="pcards" aria-label="Presented by">
+          <div class="pcard host"><span class="av" data-avatar="mahmoud"></span><div><b>Mahmoud Hisham</b><small>Host · Accounts + scams</small></div></div>
+          <div class="pcard"><span class="av" data-avatar="tayem"></span><div><b>Tayem Elbendary</b><small>Cyberbullying</small></div></div>
+          <div class="pcard"><span class="av" data-avatar="mohammed"></span><div><b>Mohammed Emara</b><small>Social media</small></div></div>
+        </div>
+        <div class="marquee" aria-hidden="true"><div class="track" id="track"></div></div>
+      </div>
+    </section>
+
+    <!-- 2 hands up -->
+    <section class="slide" data-world="violet" data-noreveal aria-label="Hands up">
+      <div class="wrap">
+        <span class="tag lime rot-l">Opening · Mahmoud Hisham</span>
+        <h2>Hands up! <span class="hl lime">Keep it up</span> if it's true</h2>
+        <div class="card" id="handBox" aria-live="polite"></div>
+        <p class="lead">Look around. You are not alone.</p>
+      </div>
+    </section>
+
+    <!-- 3 agenda -->
+    <section class="slide" data-world="violet" aria-label="Agenda">
+      <div class="wrap">
+        <h2>Four topics. <span class="hl lime">Zero lectures.</span></h2>
+        <div class="agenda">
+          <button type="button" data-goid="p1" style="background:var(--cyan)"><span class="big-n">1</span><h3>Passwords</h3><p>Lock your accounts.</p><span class="owner">Mahmoud</span></button>
+          <button type="button" data-goid="p2" style="background:var(--pink)"><span class="big-n">2</span><h3>Cyberbullying</h3><p>Stop it. Don't feed it.</p><span class="owner">Tayem</span></button>
+          <button type="button" data-goid="p3" style="background:var(--lime)"><span class="big-n">3</span><h3>Phone addiction</h3><p>Take your time back.</p><span class="owner">Mohammed</span></button>
+          <button type="button" data-goid="p4" style="background:var(--sun)"><span class="big-n">4</span><h3>Scams</h3><p>Spot the trap.</p><span class="owner">Mahmoud</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 divider 1 -->
+    <section class="slide divider" id="p1" data-world="cyan" data-part="Passwords" data-who="Mahmoud Hisham" data-noreveal aria-label="Part 1">
+      <div class="wrap">
+        <div class="dv"><span class="divnum" aria-hidden="true">1</span><h2 class="divtitle">Passwords<br>+ accounts</h2></div>
+        <div class="pcard"><span class="av" data-avatar="mahmoud"></span><div><small>Presented by</small><b>Mahmoud Hisham</b></div></div>
+      </div>
+    </section>
+
+    <!-- 5 identification -->
+    <section class="slide" data-world="cyan" aria-label="Identification">
+      <div class="wrap">
+        <span class="tag paper rot-l">Part 1 · Mahmoud Hisham</span>
+        <h2>Anyone can type <span class="hl">your name</span></h2>
+        <div class="grid g2">
+          <div class="card tilt-l"><span class="stamp">Identification</span><span class="ico">🪪</span><h3>Say who you are</h3><p>A username or email.</p></div>
+          <div class="card tilt-r"><span class="stamp">Authentication</span><span class="ico">🔐</span><h3>Prove it</h3><p>Password. Fingerprint. Code.</p></div>
+        </div>
+        <p class="punch">Saying it is easy. <span class="hl lime">Proving it is the lock.</span></p>
+      </div>
+    </section>
+
+    <!-- 6 three ways + 2FA -->
+    <section class="slide" data-world="cyan" aria-label="Three ways to prove it">
+      <div class="wrap">
+        <h2>Three ways to <span class="hl">prove it</span></h2>
+        <div class="grid">
+          <div class="card"><span class="ico">🧠</span><h3>You know</h3><p>Password · PIN</p></div>
+          <div class="card"><span class="ico">📱</span><h3>You have</h3><p>Phone · code</p></div>
+          <div class="card"><span class="ico">👆</span><h3>You are</h3><p>Fingerprint · face</p></div>
+        </div>
+        <div class="card" style="background:var(--lime)"><h3>Use any two = 2FA</h3><p>Even with your password, they still need your phone. Turn it on tonight.</p></div>
+        <div class="row"><span class="stamp" style="background:var(--pink)">Never share</span><span class="tag paper">Password</span><span class="tag paper">OTP codes</span><span class="tag paper">ID number</span><span class="tag paper">ID photo</span></div>
+      </div>
+    </section>
+
+    <!-- 7 memes -->
+    <section class="slide" data-world="cyan" aria-label="Password memes">
+      <div class="wrap">
+        <span class="tag paper rot-l">Part 1 · Memes</span>
+        <h2>Password <span class="hl">memes</span></h2>
+        <div class="grid">
+          <figure class="meme two tilt-l">
+            <div class="art" data-face="cry" data-c="#FF9BB8" style="background:#FFD1DE"><p class="cap">Password:</p><p class="cap">123456</p></div>
+            <div class="art" data-face="cool" data-c="#C9FF2F" style="background:#E7FFA3"><p class="cap">Password:</p><p class="cap">purple-cat-drinks-tea-39!</p></div>
+          </figure>
+          <figure class="meme tilt-r">
+            <div class="art" data-face="sleep" data-c="#FFD21F" style="background:#B8F3FF"><p class="cap">Hacker meets "ahmed2010":</p><p class="cap">That's not hacking, that's a warm-up</p></div>
+          </figure>
+          <figure class="meme">
+            <div class="art" data-face="panic" data-c="#FFD21F" style="background:#FFB3C9"><p class="cap">Same password everywhere:</p><p class="cap">Game gone... email gone... everything gone</p></div>
+          </figure>
+          <figure class="meme tilt-l">
+            <div class="art" data-face="evil" data-c="#FFD21F" style="background:#D9C8FF"><p class="cap">"I'm from your bank. Send the code."</p><p class="cap">Hang up. That code is yours only</p></div>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 password lab -->
+    <section class="slide" data-world="cyan" aria-label="Password lab">
+      <div class="wrap lab">
+        <span class="tag paper rot-l">Part 1 · Game 1</span>
+        <h2>The password <span class="hl">lab</span></h2>
+        <div class="card">
+          <label for="pw" class="lead" style="display:block;max-width:none">Type a test password:</label>
+          <input id="pw" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Try typing here" maxlength="64">
+          <div class="ex" id="ex"></div>
+          <p class="small muted">Runs inside this page. Nothing is sent. Never type a real password.</p>
+        </div>
+        <div class="grid g2">
+          <div class="card">
+            <div class="meter" id="meter"><i></i><i></i><i></i><i></i><i></i></div>
+            <p class="score" id="level">Very weak</p>
+            <p class="small">Time for a hacker to guess it:</p>
+            <p class="crack" id="crack">Instantly</p>
+          </div>
+          <ul class="checks" id="checks" style="align-content:start">
+            <li data-k="len">12+ characters</li><li data-k="low">Lowercase</li><li data-k="up">Uppercase</li><li data-k="num">Numbers</li><li data-k="sym">Symbols</li><li data-k="com">Not a common word</li>
+          </ul>
+        </div>
+        <p class="punch"><span class="hl">Length wins.</span> A long, strange sentence beats a short word full of symbols.</p>
+      </div>
+    </section>
+
+    <!-- 9 strong or weak -->
+    <section class="slide" data-world="cyan" data-noreveal aria-label="Strong or weak">
+      <div class="wrap">
+        <span class="tag paper rot-l">Part 1 · Game 2</span>
+        <h2>Strong or <span class="hl">weak?</span></h2>
+        <div class="card" id="swBox"></div>
+      </div>
+    </section>
+
+    <!-- 10 rules -->
+    <section class="slide" data-world="cyan" aria-label="Password rules">
+      <div class="wrap">
+        <span class="tag paper rot-l">Part 1 · Wrap-up</span>
+        <h2>Five golden <span class="hl">rules</span></h2>
+        <div class="grid">
+          <div class="card tilt-l"><span class="ico">📏</span><h3>Long sentence</h3><p>12+ characters. Random words.</p></div>
+          <div class="card tilt-r" style="background:var(--sun)"><span class="ico">🔑</span><h3>One per site</h3><p>One leak ≠ everything lost.</p></div>
+          <div class="card tilt-l" style="background:var(--lime)"><span class="ico">📲</span><h3>Turn on 2FA</h3><p>Stops most break-ins.</p></div>
+          <div class="card tilt-r"><span class="ico">🗝️</span><h3>Password manager</h3><p>It remembers, so you don't.</p></div>
+          <div class="card tilt-l" style="background:var(--pink)"><span class="ico">🛑</span><h3>Pause at urgent links</h3><p>Open the site yourself.</p></div>
+        </div>
+        <p class="small"><span class="stamp">Up next</span> Tayem Elbendary → cyberbullying</p>
+      </div>
+    </section>
+
+    <!-- 11 divider 2 -->
+    <section class="slide divider" id="p2" data-world="pink" data-part="Cyberbullying" data-who="Tayem Elbendary" data-noreveal aria-label="Part 2">
+      <div class="wrap">
+        <div class="dv"><span class="divnum" aria-hidden="true">2</span><h2 class="divtitle">Cyber­bullying</h2></div>
+        <div class="pcard"><span class="av" data-avatar="tayem"></span><div><small>Presented by</small><b>Tayem Elbendary</b></div></div>
+      </div>
+    </section>
+
+    <!-- 12 what -->
+    <section class="slide" data-world="pink" aria-label="What is cyberbullying">
+      <div class="wrap">
+        <span class="tag paper rot-l">Part 2 · Tayem Elbendary</span>
+        <h2>Online bullying is <span class="hl">not a joke</span></h2>
+        <p class="lead">Hurting someone on purpose, online.</p>
+        <div class="grid">
+          <div class="card"><span class="ico">💬</span><h3>Insults &amp; threats</h3></div>
+          <div class="card"><span class="ico">📸</span><h3>Photos shared without asking</h3></div>
+          <div class="card"><span class="ico">🎭</span><h3>Fake accounts</h3></div>
+          <div class="card"><span class="ico">🚪</span><h3>Kicked out on purpose</h3></div>
+        </div>
+        <div class="card" style="background:var(--sun)"><p class="punch">It follows you home. It stays recorded. Everyone can see.</p></div>
+      </div>
+    </section>
+
+    <!-- 13 THINK -->
+    <section class="slide" data-world="pink" aria-label="Think before you send">
+      <div class="wrap">
+        <span class="tag paper rot-l">Part 2 · Tayem Elbendary</span>
+        <h2>Think <span class="hl">before you send</span></h2>
+        <div class="grid g2" style="align-items:center">
+          <figure class="meme tilt-l">
+            <div class="art" data-face="think" data-c="#FFD21F" style="background:#B8F3FF"><p class="cap">Before I type this comment...</p><p class="cap">Would I say it to their face?</p></div>
+          </figure>
+          <div class="card"><h3>The THINK rule</h3><p>Any "no"? Don't send it.</p></div>
+        </div>
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))">
+          <div class="card"><span class="big-n">T</span><b>True?</b></div>
+          <div class="card"><span class="big-n">H</span><b>Helpful?</b></div>
+          <div class="card"><span class="big-n">I</span><b>Inspiring?</b></div>
+          <div class="card"><span class="big-n">N</span><b>Necessary?</b></div>
+          <div class="card"><span class="big-n">K</span><b>Kind?</b></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14 scenario quiz -->
+    <section class="slide" data-world="pink" data-noreveal aria-label="What would you do">
+      <div class="wrap">
+        <span class="tag paper rot-l">Part 2 · Game</span>
+        <h2>What would <span class="hl">you do?</span></h2>
+        <div class="card" id="scBox"></div>
+      </div>
+    </section>
+
+    <!-- 15 what to do -->
+    <section class="slide" data-world="pink" aria-label="If it happens">
+      <div class="wrap">
+        <span class="tag paper rot-l">Part 2 · If it happens</span>
+        <h2>If it happens <span class="hl">to you</span></h2>
+        <div class="grid">
+          <div class="card tilt-l"><span class="big-n">1</span><h3>Don't reply</h3><p>No reaction = no fun for them.</p></div>
+          <div class="card tilt-r"><span class="big-n">2</span><h3>Save proof</h3><p>Screenshot it all.</p></div>
+          <div class="card tilt-l"><span class="big-n">3</span><h3>Block + report</h3><p>Use the app's button.</p></div>
+          <div class="card tilt-r"><span class="big-n">4</span><h3>Tell someone</h3><p>Smart, not weak.</p></div>
+        </div>
+        <div class="grid g2">
+          <div class="card" style="background:var(--lime)"><h3>Just watching?</h3><p>Don't like it. Don't share it. Message the target. Report.</p></div>
+          <div class="card" style="background:var(--sun)"><h3>Child helpline (Egypt)</h3><p class="crack">16000</p></div>
+        </div>
+        <p class="small"><span class="stamp">Up next</span> Mohammed Emara → your phone</p>
+      </div>
+    </section>
+
+    <!-- 16 divider 3 -->
+    <section class="slide divider" id="p3" data-world="lime" data-part="Phone habits" data-who="Mohammed Emara" data-noreveal aria-label="Part 3">
+      <div class="wrap">
+        <div class="dv"><span class="divnum" aria-hidden="true">3</span><h2 class="divtitle">Social media<br>addiction</h2></div>
+        <div class="pcard"><span class="av" data-avatar="mohammed"></span><div><small>Presented by</small><b>Mohammed Emara</b></div></div>
+      </div>
+    </section>
+
+    <!-- 17 designed to hook -->
+    <section class="slide" data-world="lime" aria-label="Designed to hook you">
+      <div class="wrap">
+        <span class="tag paper rot-l">Part 3 · Mohammed Emara</span>
+        <h2>Apps are built to <span class="hl pink">keep you</span></h2>
+        <div class="grid">
+          <div class="card tilt-l"><span class="ico">♾️</span><h3>Endless scroll</h3><p>No bottom. No stop.</p></div>
+          <div class="card tilt-r"><span class="ico">🔔</span><h3>Notifications</h3><p>Ping. Check. Repeat.</p></div>
+          <div class="card tilt-l"><span class="ico">❤️</span><h3>Likes</h3><p>A tiny reward every time.</p></div>
+        </div>
+        <p class="punch"><span class="hl">It's design, not weakness.</span></p>
+      </div>
+    </section>
+
+    <!-- 18 self check -->
+    <section class="slide" data-world="lime" data-noreveal aria-label="Self check">
+      <div class="wrap">
+        <span class="tag paper rot-l">Part 3 · Check yourself</span>
+        <h2>Is your phone <span class="hl pink">holding you?</span></h2>
+        <p class="lead">Tick what sounds like you.</p>
+        <div class="chips" id="chips"></div>
+        <div class="card"><div class="bigbar"><div id="addBar"></div></div><p class="score" id="addRes" style="margin-top:8px">Tick what applies to you.</p></div>
+      </div>
+    </section>
+
+    <!-- 19 calculator -->
+    <section class="slide" data-world="lime" aria-label="Time calculator">
+      <div class="wrap">
+        <span class="tag paper rot-l">Part 3 · Game</span>
+        <h2>The stolen time <span class="hl pink">calculator</span></h2>
+        <div class="card">
+          <label for="hrs" class="lead" style="display:block;max-width:none">I spend <span class="hl" id="hrsOut">4</span> hours a day on social media</label>
+          <input type="range" id="hrs" min="0.5" max="12" step="0.5" value="4">
+        </div>
+        <div class="stats">
+          <div class="card tilt-l"><b id="sHY">1,460</b><span>hours a year</span></div>
+          <div class="card tilt-r"><b id="sDY">91</b><span>full waking days a year</span></div>
+          <div class="card tilt-l" style="background:var(--pink)"><b id="sY50">12.5</b><span>years of your life (over 50)</span></div>
+          <div class="card tilt-r" style="background:var(--cyan)"><b id="sBook">243</b><span>books you could read a year</span></div>
+        </div>
+        <div class="card"><div class="bigbar"><div id="pctBar"></div></div><p class="score" id="pctTxt">25%</p></div>
+      </div>
+    </section>
+
+    <!-- 20 whack -->
+    <section class="slide" data-world="lime" data-noreveal aria-label="Notification game">
+      <div class="wrap">
+        <span class="tag paper rot-l">Part 3 · Game</span>
+        <h2>Notification <span class="hl pink">overload</span></h2>
+        <div class="hud"><span class="row" style="gap:8px;flex-wrap:nowrap">Time: <span id="wTime">15</span><svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle class="bg" cx="22" cy="22" r="18"/><circle class="fg" id="ringFg" cx="22" cy="22" r="18"/></svg></span><span>Hit: <span id="wScore">0</span></span><span>Missed: <span id="wMiss">0</span></span></div>
+        <div class="arena" id="arena">
+          <div class="overlay" id="wOver">
+            <h3 style="color:var(--lime)">Silence them first</h3>
+            <p>Tap every notification before it vanishes. 15 seconds.</p>
+            <button class="btn lime big" id="wStart" type="button">Start</button>
+          </div>
+        </div>
+        <div class="card" id="wMsg" style="background:var(--sun)"><p>Every ping pulls your focus away.</p></div>
+      </div>
+    </section>
+
+    <!-- 21 memes -->
+    <section class="slide" data-world="lime" aria-label="Phone memes">
+      <div class="wrap">
+        <span class="tag paper rot-l">Part 3 · Memes</span>
+        <h2>Be honest. <span class="hl pink">Is this you?</span></h2>
+        <div class="grid g2">
+          <figure class="meme tilt-l">
+            <div class="art" data-face="dead" data-c="#FFD21F" style="background:#D9C8FF"><p class="cap">"I'll put my phone down in one minute"</p><p class="cap">4 AM</p></div>
+          </figure>
+          <figure class="meme two tilt-r">
+            <div class="art" data-face="panic" data-c="#FFD21F" style="background:#FFB3C9"><p class="cap">Battery 1%</p><p class="cap">Me:</p></div>
+            <div class="art" data-face="cool" data-c="#2EDCFF" style="background:#B8F3FF"><p class="cap">Battery 100%</p><p class="cap">Me ignoring my friends</p></div>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 22 five steps -->
+    <section class="slide" data-world="lime" aria-label="Five steps">
+      <div class="wrap">
+        <span class="tag paper rot-l">Part 3 · The fix</span>
+        <h2>Five steps to take <span class="hl pink">control</span></h2>
+        <div class="grid">
+          <div class="card"><span class="ico">🔕</span><h3>Mute pings</h3><p>Keep calls only.</p></div>
+          <div class="card"><span class="ico">🛏️</span><h3>Phone out of bed</h3><p>Buy an alarm clock.</p></div>
+          <div class="card"><span class="ico">⏱️</span><h3>App timers</h3><p>Set daily limits.</p></div>
+          <div class="card"><span class="ico">🚶</span><h3>Swap the habit</h3><p>Walk. Talk. Read.</p></div>
+          <div class="card"><span class="ico">🍽️</span><h3>Screen-free meals</h3><p>At least one a day.</p></div>
+        </div>
+        <p class="small"><span class="stamp">Up next</span> Mahmoud Hisham → scams</p>
+      </div>
+    </section>
+
+    <!-- 23 divider 4 -->
+    <section class="slide divider" id="p4" data-world="sun" data-part="Scams" data-who="Mahmoud Hisham" data-noreveal aria-label="Part 4">
+      <div class="wrap">
+        <div class="warn"><span>⚠ SCAM ZONE ⚠ SCAM ZONE ⚠ SCAM ZONE ⚠</span></div>
+        <div class="dv"><span class="divnum" aria-hidden="true">4</span><h2 class="divtitle">Scams</h2></div>
+        <div class="pcard"><span class="av" data-avatar="mahmoud"></span><div><small>Presented by</small><b>Mahmoud Hisham</b></div></div>
+      </div>
+    </section>
+
+    <!-- 24 how scams work -->
+    <section class="slide" data-world="sun" aria-label="How scams work">
+      <div class="wrap">
+        <span class="tag paper rot-l">Part 4 · Mahmoud Hisham</span>
+        <h2>Scammers hack <span class="hl pink">feelings</span> first</h2>
+        <div class="grid">
+          <div class="card tilt-l"><span class="big-n">1</span><h3>Bait</h3><p>Free prize. Scary warning.</p></div>
+          <div class="card tilt-r" style="background:var(--cyan)"><span class="big-n">2</span><h3>Trust</h3><p>Copied logo. Familiar name.</p></div>
+          <div class="card tilt-l" style="background:var(--pink)"><span class="big-n">3</span><h3>Pressure</h3><p>"Hurry! Tell no one!"</p></div>
+          <div class="card tilt-r" style="background:var(--ink);color:var(--paper)"><span class="big-n" style="color:var(--lime)">4</span><h3>Payoff</h3><p>Money. Codes. Photos.</p></div>
+        </div>
+        <p class="punch"><span class="hl lime">Urgent + secret = STOP.</span></p>
+      </div>
+    </section>
+
+    <!-- 25 where they hide -->
+    <section class="slide" data-world="sun" aria-label="Where scams hide">
+      <div class="wrap">
+        <span class="tag paper rot-l">Part 4 · Where they hide</span>
+        <h2>Scams live where <span class="hl pink">we hang out</span></h2>
+        <div class="grid">
+          <div class="card tilt-l"><span class="ico">🎮</span><h3>Gaming</h3><p>"Free skins!" then a fake login.</p></div>
+          <div class="card tilt-r"><span class="ico">📱</span><h3>Social apps</h3><p>"You won!" Pay a fee first.</p></div>
+          <div class="card tilt-l"><span class="ico">🛒</span><h3>Buy &amp; sell</h3><p>A "buyer" asks for your code.</p></div>
+          <div class="card tilt-r"><span class="ico">💼</span><h3>Easy jobs</h3><p>Pay a fee to get hired.</p></div>
+        </div>
+        <p class="punch"><span class="hl lime">A logo is not proof.</span> Verify somewhere else.</p>
+      </div>
+    </section>
+
+    <!-- 26 red flag hunt -->
+    <section class="slide" data-world="sun" data-noreveal aria-label="Red flag hunt">
+      <div class="wrap">
+        <span class="tag paper rot-l">Part 4 · Game</span>
+        <h2>Red flag <span class="hl pink">hunt</span></h2>
+        <p class="lead">Tap every suspicious part. There are 5.</p>
+        <div class="grid g2">
+          <div class="mail tilt-l">
+            <div class="mail-h">
+              <div><b>From:</b> <button class="flag" data-f="0" type="button">support@secure-acc0unt-center.net</button></div>
+              <div><b>Subject:</b> <button class="flag" data-f="1" type="button">URGENT: account closes in 30 minutes!</button></div>
+            </div>
+            <div class="mail-b">
+              <p><button class="flag" data-f="2" type="button">Dear Customer,</button></p>
+              <p>Unusual activity found. <button class="flag" data-f="3" type="button">Click here to verify: http://login-secure-verify.net/account</button></p>
+              <p>Then <button class="flag" data-f="4" type="button">reply with the 6-digit code we text you.</button></p>
+            </div>
+          </div>
+          <div class="card tilt-r">
+            <span class="stamp">Red flags found</span>
+            <span class="big-n" id="flagN">0 / 5</span>
+            <p class="score" id="flagMsg">Tap the suspicious parts.</p>
+            <ul class="found-list" id="flagList"></ul>
+            <div class="row"><button class="btn pink mini" id="flagAll" type="button">Show all</button><button class="btn paper mini" id="flagReset" type="button">Reset</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 27 link detector -->
+    <section class="slide" data-world="sun" data-noreveal aria-label="Real or fake link">
+      <div class="wrap">
+        <span class="tag paper rot-l">Part 4 · Game</span>
+        <h2>Real link or <span class="hl pink">fake?</span></h2>
+        <div class="card" id="lkBox"></div>
+        <div class="grid g2">
+          <div class="card" style="background:var(--lime)"><h3>The trick</h3><p>Read the owner right to left, just before the first single "/".</p></div>
+          <div class="card" style="background:var(--cyan)"><h3>Padlock myth</h3><p>Scam sites have padlocks too.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 28 scripts -->
+    <section class="slide" data-world="sun" aria-label="Scam scripts">
+      <div class="wrap">
+        <span class="tag paper rot-l">Part 4 · Know the script</span>
+        <h2>Lines you will <span class="hl pink">actually hear</span></h2>
+        <div class="grid">
+          <div class="card tilt-l"><span class="stamp">Fake support</span><p class="say">Wallet suspended. Send the code.</p><p class="move"><b>You:</b> Support never asks for codes.</p></div>
+          <div class="card tilt-r"><span class="stamp">Mistaken transfer</span><p class="say">Sent you money by mistake. Send it back.</p><p class="move"><b>You:</b> Check the official app.</p></div>
+          <div class="card tilt-l"><span class="stamp">Parcel fee</span><p class="say">Parcel on hold. Pay a small fee.</p><p class="move"><b>You:</b> Track it in the courier's app.</p></div>
+          <div class="card tilt-r"><span class="stamp">Friend in trouble</span><p class="say">New number! Lend me money fast?</p><p class="move"><b>You:</b> Call the old number.</p></div>
+          <div class="card tilt-l"><span class="stamp">Easy job</span><p class="say">Big money. Just a registration fee.</p><p class="move"><b>You:</b> Real jobs never charge you.</p></div>
+          <div class="card tilt-r"><span class="stamp">Quick investment</span><p class="say">Triple your money tomorrow. Guaranteed.</p><p class="move"><b>You:</b> Guaranteed = scam.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 29 blackmail -->
+    <section class="slide" data-world="sun" aria-label="Online blackmail">
+      <div class="wrap">
+        <span class="tag paper rot-l">Part 4 · The serious one</span>
+        <h2>When a scam turns into <span class="hl pink">blackmail</span></h2>
+        <div class="card tilt-l"><p class="punch">Threats to share your private photos? It's a crime. <span class="hl lime">It is never your fault.</span></p></div>
+        <div class="grid">
+          <div class="card"><span class="big-n">1</span><h3>Don't pay</h3><p>Paying brings more demands.</p></div>
+          <div class="card"><span class="big-n">2</span><h3>Keep proof</h3><p>Screenshots, names, dates.</p></div>
+          <div class="card"><span class="big-n">3</span><h3>Block + report</h3><p>Then cut contact.</p></div>
+          <div class="card"><span class="big-n">4</span><h3>Tell an adult</h3><p>Don't carry it alone.</p></div>
+        </div>
+        <div class="grid g2">
+          <div class="card" style="background:var(--cyan)"><h3>Prevent it</h3><p>Never send private photos to someone you only know online.</p></div>
+          <div class="card" style="background:var(--lime)"><h3>Get help</h3><p>Helpline (Egypt): <b>16000</b>. Take It Down (under 18) · StopNCII.org (18+).</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 30 scam memes -->
+    <section class="slide" data-world="sun" aria-label="Scam memes">
+      <div class="wrap">
+        <span class="tag paper rot-l">Part 4 · Memes</span>
+        <h2>Scam <span class="hl pink">memes</span></h2>
+        <div class="grid">
+          <figure class="meme two tilt-l">
+            <div class="art" data-face="evil" data-c="#FFD21F" style="background:#D9C8FF"><p class="cap">Message:</p><p class="cap">“You won a free phone!”</p></div>
+            <div class="art" data-face="think" data-c="#FFD21F" style="background:#B8F3FF"><p class="cap">Me, who entered no contest:</p><p class="cap">Hmm... suspicious</p></div>
+          </figure>
+          <figure class="meme tilt-r">
+            <div class="art" data-face="cool" data-c="#C9FF2F" style="background:#E7FFA3"><p class="cap">Scammer: “Send your verification code”</p><p class="cap">Nice try. That code is mine</p></div>
+          </figure>
+          <figure class="meme">
+            <div class="art" data-face="cry" data-c="#FF9BB8" style="background:#FFD1DE"><p class="cap">Typing my password into the “free skins” site</p><p class="cap">My account: gone</p></div>
+          </figure>
+          <figure class="meme tilt-l">
+            <div class="art" data-face="sleep" data-c="#FFD21F" style="background:#B8F3FF"><p class="cap">“URGENT: act in 10 minutes!”</p><p class="cap">Me: I'll take 10 minutes to check</p></div>
+          </figure>
+        </div>
+        <p class="punch">Fast is how they win. <span class="hl lime">Slow is how you win.</span></p>
+      </div>
+    </section>
+
+    <!-- 31 response -->
+    <section class="slide" data-world="sun" aria-label="How to respond">
+      <div class="wrap">
+        <span class="tag paper rot-l">Part 4 · Your response</span>
+        <h2>Stop it. <span class="hl pink">Keep control.</span></h2>
+        <div class="grid">
+          <div class="card tilt-l"><span class="big-n">1</span><h3>Stop</h3><p>No click. No pay. No code.</p></div>
+          <div class="card tilt-r"><span class="big-n">2</span><h3>Verify</h3><p>Use the official app or a number you trust.</p></div>
+          <div class="card tilt-l"><span class="big-n">3</span><h3>Tell</h3><p>Save proof. Block. Report.</p></div>
+          <div class="card tilt-r"><span class="big-n">4</span><h3>Already clicked?</h3><p>Tell an adult. Change passwords. Call your bank.</p></div>
+        </div>
+        <div class="card" style="background:var(--cyan)"><p><b>Remember:</b> real support never asks for your one-time code.</p></div>
+      </div>
+    </section>
+
+    <!-- 32 scam quiz -->
+    <section class="slide" data-world="sun" data-noreveal aria-label="Scam or safe">
+      <div class="wrap">
+        <span class="tag paper rot-l">Part 4 · Audience challenge</span>
+        <h2>Scam or <span class="hl pink">safe?</span></h2>
+        <p class="lead">Vote with your hands first.</p>
+        <div class="card" id="scamBox" aria-live="polite"></div>
+        <p class="small"><span class="stamp">Up next</span> The pledge, with Mahmoud Hisham →</p>
+      </div>
+    </section>
+
+    <!-- 33 pledge -->
+    <section class="slide" data-world="cyan" data-part="Wrap-up" data-who="Mahmoud Hisham" data-noreveal aria-label="Pledge">
+      <div class="wrap">
+        <span class="tag paper rot-l">Closing · Mahmoud Hisham</span>
+        <h2>Your <span class="hl">60-second</span> pledge</h2>
+        <p class="lead">Pick three. Do them tonight.</p>
+        <div class="chips" id="pledgeChips"></div>
+        <div class="card"><div class="bigbar"><div id="pledgeBar"></div></div><p class="score" id="pledgeRes" style="margin-top:8px">Pick three or more.</p></div>
+      </div>
+    </section>
+
+    <!-- 34 checklist -->
+    <section class="slide" data-world="cyan" aria-label="Checklist">
+      <div class="wrap">
+        <span class="tag paper rot-l">Closing · Screenshot this</span>
+        <h2>Your safety <span class="hl">checklist</span></h2>
+        <div class="grid">
+          <div class="card tilt-l"><b>✓ 2FA is on</b></div>
+          <div class="card tilt-r"><b>✓ One password per site</b></div>
+          <div class="card tilt-l"><b>✓ Codes stay secret</b></div>
+          <div class="card tilt-r"><b>✓ Check the link owner</b></div>
+          <div class="card tilt-l"><b>✓ Pause when it's urgent</b></div>
+          <div class="card tilt-r"><b>✓ Proof. Block. Report.</b></div>
+          <div class="card tilt-l"><b>✓ Tell someone you trust</b></div>
+          <div class="card tilt-r"><b>✓ Phone out of bed</b></div>
+        </div>
+        <div class="card" style="background:var(--sun)"><p><b>Need help?</b> Child helpline in Egypt: <b>16000</b></p></div>
+      </div>
+    </section>
+
+    <!-- 35 outro -->
+    <section class="slide" data-world="violet" aria-label="Summary">
+      <div class="wrap">
+        <span class="tag lime rot-l">Closing · Mahmoud Hisham</span>
+        <h2>The whole talk in <span class="hl lime">4 words</span></h2>
+        <div class="grid">
+          <div class="card tilt-l" style="background:var(--cyan)"><span class="ico">🔒</span><h3>Protect</h3><p>Strong passwords. 2FA.</p></div>
+          <div class="card tilt-r" style="background:var(--sun)"><span class="ico">✋</span><h3>Pause</h3><p>Verify before you trust.</p></div>
+          <div class="card tilt-l" style="background:var(--pink)"><span class="ico">🤝</span><h3>Support</h3><p>Report. Tell someone.</p></div>
+          <div class="card tilt-r" style="background:var(--lime)"><span class="ico">⏰</span><h3>Choose</h3><p>Own your time.</p></div>
+        </div>
+        <div class="row">
+          <button class="btn big" id="party" type="button">Celebrate 🎉</button>
+          <button class="btn big paper" data-go="0" type="button">Back to start</button>
+        </div>
+        <p class="mega" style="font-size:clamp(2rem,8vw,5rem)">Thank you!<br>Questions?</p>
+        <p class="small">Mahmoud Hisham · Tayem Elbendary · Mohammed Emara</p>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bar" aria-label="Navigation">
+    <button class="btn" id="prev" type="button" disabled>← Back</button>
+    <div class="mid">
+      <span class="count" id="count">1 / 35</span>
+      <button class="btn paper mini" id="zoom" type="button" aria-label="Bigger text" title="Bigger text (B)">A+</button>
+      <button class="btn paper mini" id="rvBtn" type="button" aria-pressed="false" title="Reveal cards one click at a time (R)">Reveal</button>
+      <button class="btn paper mini" id="vBtn" type="button" aria-pressed="false" title="Room vote counter (V)">Votes</button>
+      <button class="btn paper mini" id="snd" type="button" aria-pressed="false" aria-label="Sound" title="Sound on/off (M)">🔊</button>
+      <button class="btn paper mini" id="dk" type="button" aria-pressed="false" aria-label="Dark theme" title="Dark theme (D)">🌙</button>
+      <button class="btn paper mini" id="fs" type="button" aria-label="Fullscreen" title="Fullscreen">Fullscreen</button>
+    </div>
+    <button class="btn" id="next" type="button">Next →</button>
+  </nav>
+  <aside class="votes" id="votes" hidden aria-label="Room vote counter">
+    <div class="votes-h"><span>Room vote</span><button class="vbtn" id="vClose" type="button" aria-label="Close">×</button></div>
+    <div id="vRows" style="display:contents"></div>
+    <div class="row" style="justify-content:space-between"><span class="small" id="vTotal">Total 0</span><button class="vbtn" id="vReset" type="button">Reset</button></div>
+    <p class="small" style="margin:0;opacity:.7">Keys 1 / 2 / 3 add a vote. 0 resets. Use +10 for big groups.</p>
+  </aside>
+</div>
+
+<script>
+(function(){
+'use strict';
+var INK='#15112B';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function elx(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+
+/* ---------- faces ---------- */
+function face(m,c){
+  var st='stroke="'+INK+'" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"';
+  var st2=st.replace('stroke-width="4"','stroke-width="2"');
+  var head='<circle cx="50" cy="52" r="38" fill="'+c+'" '+st+'/>';
+  var d='';
+  var dot=function(x,y,r){return '<circle cx="'+x+'" cy="'+y+'" r="'+(r||5)+'" fill="'+INK+'"/>'};
+  switch(m){
+    case 'panic': d=head+'<circle cx="36" cy="46" r="11" fill="#fff" '+st+'/><circle cx="64" cy="46" r="11" fill="#fff" '+st+'/>'+dot(36,46,3)+dot(64,46,3)+'<ellipse cx="50" cy="75" rx="9" ry="11" fill="'+INK+'"/><path d="M84 26q7 11 0 15q-7-4 0-15z" fill="#2EDCFF" '+st2+'/>';break;
+    case 'sleep': d=head+'<path d="M27 52q9 7 18 0M55 52q9 7 18 0" fill="none" '+st+'/><ellipse cx="50" cy="74" rx="6" ry="4" fill="'+INK+'"/><text x="70" y="26" font-size="22" font-family="Bungee,Rubik,sans-serif" fill="'+INK+'">Zz</text>';break;
+    case 'cool': d=head+'<rect x="20" y="40" width="28" height="17" rx="4" fill="'+INK+'"/><rect x="52" y="40" width="28" height="17" rx="4" fill="'+INK+'"/><path d="M48 46h4" '+st+'/><path d="M34 71q16 11 32 0" fill="none" '+st+'/>';break;
+    case 'cry': d=head+dot(35,48,4.5)+dot(65,48,4.5)+'<path d="M35 56v24M65 56v24" stroke="#2EDCFF" stroke-width="7" stroke-linecap="round"/><path d="M37 80q13-13 26 0" fill="none" '+st+'/>';break;
+    case 'think': d=head+'<path d="M25 36l18-5M57 36h18" fill="none" '+st+'/>'+dot(38,48,4.5)+dot(66,48,4.5)+'<path d="M40 73h22" fill="none" '+st+'/><circle cx="86" cy="22" r="5" fill="#fff" '+st2+'/><circle cx="92" cy="10" r="3" fill="#fff" '+st2+'/>';break;
+    case 'evil': d='<path d="M6 62C6 22 28 4 50 4s44 18 44 58c0 22-14 32-14 32H20S6 84 6 62z" fill="#3B2C7A" '+st+'/><circle cx="50" cy="56" r="30" fill="'+c+'" '+st+'/><path d="M30 48l15 6M70 48l-15 6" fill="none" '+st+'/><path d="M34 70q16 14 32 0" fill="#fff" '+st+'/>';break;
+    case 'dead': d=head+'<path d="M28 42l12 12M40 42l-12 12M60 42l12 12M72 42l-12 12" fill="none" '+st+'/><path d="M33 74q6-7 11 0t11 0t11 0" fill="none" '+st+'/>';break;
+    default: d=head+'<path d="M27 50q9-8 18 0M55 50q9-8 18 0" fill="none" '+st+'/><path d="M34 70q18 10 34-6" fill="none" '+st+'/>';
+  }
+  return '<svg viewBox="0 0 100 100" aria-hidden="true">'+d+'</svg>';
+}
+$$('.art').forEach(function(a){
+  var cap=$$('.cap',a);
+  var w=document.createElement('div');
+  w.innerHTML=face(a.dataset.face,a.dataset.c||'#FFD21F');
+  a.insertBefore(w.firstChild,cap[1]||null);
+});
+var PHOTOS={mahmoud:'',tayem:'',mohammed:''}; /* paste an image URL or data URI here to show real photos */
+var AVA={mahmoud:['cool','#C9FF2F'],tayem:['think','#FF4F9A'],mohammed:['smug','#2EDCFF']};
+$$('[data-avatar]').forEach(function(el){
+  var k=el.dataset.avatar;
+  if(PHOTOS[k]){var im=document.createElement('img');im.src=PHOTOS[k];im.alt='';el.appendChild(im)}
+  else{el.innerHTML=face(AVA[k][0],AVA[k][1])}
+});
+var MQ='PASSWORDS ✦ SPOT THE SCAM ✦ CHECK THE LINK ✦ NEVER SHARE YOUR OTP ✦ 2FA ✦ THINK BEFORE YOU SEND ✦ REPORT ✦ ';
+$('#track').textContent=MQ+MQ+MQ+MQ;
+
+/* ---------- deck navigation ---------- */
+var slides=$$('.slide');
+var segs=$('#segs');var cur=0;
+slides.forEach(function(s,i){
+  var b=document.createElement('button');
+  b.type='button';b.className='seg';b.setAttribute('aria-label','Slide '+(i+1));
+  b.addEventListener('click',function(){go(i)});
+  segs.appendChild(b);
+});
+$('#count').textContent='1 / '+slides.length;
+var worlds={violet:'#7A3CFF',cyan:'#2EDCFF',pink:'#FF4F9A',lime:'#C9FF2F',sun:'#FFD21F'};
+var darkWorlds={violet:'#26105E',cyan:'#0B4457',pink:'#5A1136',lime:'#2B4308',sun:'#554200'};
+var partOf=[],whoOf=[],_cp='Intro',_cw='Mahmoud Hisham';
+slides.forEach(function(sl){if(sl.dataset.part)_cp=sl.dataset.part;if(sl.dataset.who)_cw=sl.dataset.who;partOf.push(_cp);whoOf.push(_cw)});
+var rv={on:false,items:[],shown:0};
+function applyWorld(n){
+  var w=slides[n].dataset.world||'violet';
+  var map=document.documentElement.classList.contains('dark')?darkWorlds:worlds;
+  document.documentElement.style.setProperty('--world',map[w]||map.violet);
+}
+function go(n,back){
+  n=Math.max(0,Math.min(slides.length-1,n));
+  stopAll();
+  slides.forEach(function(sl,i){sl.hidden=(i!==n)});
+  cur=n;
+  $$('.seg').forEach(function(b,i){b.setAttribute('aria-current',i===n?'true':'false');b.classList.toggle('done',i<n)});
+  $('#count').textContent=(n+1)+' / '+slides.length;
+  $('#part').textContent=partOf[n];
+  $('#who').textContent=whoOf[n];
+  applyWorld(n);
+  slides[n].scrollTop=0;
+  rv.items=slides[n].hasAttribute('data-noreveal')?[]:$$('.grid > *, .agenda > *, .stats > *',slides[n]).filter(function(e){return !e.hidden});
+  rv.items.forEach(function(e){e.classList.remove('rv-hide','rv-in')});
+  if(rv.on&&!back){rv.items.forEach(function(e){e.classList.add('rv-hide')});rv.shown=0}else{rv.shown=rv.items.length}
+  vReset();
+  $('#prev').disabled=(n===0);$('#next').disabled=(n===slides.length-1);
+  try{history.replaceState(null,'','#'+(n+1))}catch(e){}
+}
+function advance(){
+  if(rv.on&&rv.shown<rv.items.length){var e=rv.items[rv.shown++];e.classList.remove('rv-hide');e.classList.add('rv-in');return}
+  go(cur+1);
+}
+$('#prev').addEventListener('click',function(){go(cur-1,true)});
+$('#next').addEventListener('click',advance);
+document.addEventListener('click',function(e){
+  var gi=e.target.closest('[data-goid]');if(gi){var tg=document.getElementById(gi.dataset.goid);go(slides.indexOf(tg));return}
+  var t=e.target.closest('[data-go]');if(t){go(parseInt(t.dataset.go,10));return}
+  if(e.target.closest('[data-next]'))go(cur+1);
+});
+$('#fs').addEventListener('click',function(){
+  try{
+    if(document.fullscreenElement){document.exitFullscreen()}
+    else{var p=document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){})}
+  }catch(e){}
+});
+document.addEventListener('keydown',function(e){
+  var t=e.target;
+  if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){advance();e.preventDefault()}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){go(cur-1,true);e.preventDefault()}
+  else if(e.key==='Home'){go(0)}
+  else if(e.key==='End'){go(slides.length-1)}
+});
+
+/* ---------- password lab ---------- */
+var COMMON=['123456','1234567','12345678','123456789','password','qwerty','111111','000000','iloveyou','admin','abc123','letmein','welcome','p@ssw0rd','password1','123123','mohamed','ahmed','egypt','master','dragon','football'];
+function assess(p){
+  if(!p)return null;
+  var low=p.toLowerCase(),pool=0;
+  if(/[a-z]/.test(p))pool+=26;
+  if(/[A-Z]/.test(p))pool+=26;
+  if(/\d/.test(p))pool+=10;
+  if(/[^A-Za-z0-9]/.test(p))pool+=33;
+  var bits=p.length*Math.log2(Math.max(pool,2));
+  var hit=COMMON.some(function(w){return low.indexOf(w)>-1});
+  if(/^(.)\1+$/.test(p))bits=Math.min(bits,5);
+  if(/(0123|1234|2345|3456|4567|5678|6789|abcd|qwer|asdf)/i.test(p))bits*=0.6;
+  if(/(19|20)\d\d$/.test(p))bits-=8;
+  if(/(.)\1\1/.test(p))bits*=0.85;
+  if(hit)bits=Math.min(bits,18);
+  if(COMMON.indexOf(low)>-1)bits=Math.min(bits,3);
+  bits=Math.max(bits,1);
+  return {bits:bits,secs:Math.pow(2,bits)/2/1e10,common:hit,
+    len:p.length>=12,low:/[a-z]/.test(p),up:/[A-Z]/.test(p),num:/\d/.test(p),sym:/[^A-Za-z0-9]/.test(p)};
+}
+function plural(n,w){return n+' '+w+(n===1?'':'s')}
+function fmtTime(s){
+  if(s<1)return 'Instantly';
+  if(s<60)return plural(Math.round(s),'second');
+  if(s<3600)return plural(Math.round(s/60),'minute');
+  if(s<86400)return plural(Math.round(s/3600),'hour');
+  var y=s/31557600;
+  if(y<1)return plural(Math.round(s/86400),'day');
+  if(y<1000)return plural(Math.round(y),'year');
+  if(y<1e6)return Math.round(y/1000).toLocaleString('en-US')+' thousand years';
+  if(y<1e9)return Math.round(y/1e6).toLocaleString('en-US')+' million years';
+  if(y<1.38e10)return Math.round(y/1e9).toLocaleString('en-US')+' billion years';
+  return 'Longer than the age of the universe';
+}
+var LV=[[28,'Very weak',1,'#FF4F9A'],[40,'Weak',2,'#FF8A3D'],[56,'Okay',3,'#FFD21F'],[75,'Strong',4,'#9BE63B'],[1e9,'Very strong',5,'#2BC48A']];
+function labUpdate(){
+  var p=$('#pw').value,a=assess(p);
+  var seg=$$('#meter i');
+  seg.forEach(function(i){i.classList.remove('on')});
+  var ok={len:false,low:false,up:false,num:false,sym:false,com:false};
+  if(!a){$('#level').textContent='Start typing...';$('#crack').textContent='—'}
+  else{
+    var L=LV.find(function(l){return a.bits<l[0]});
+    $('#meter').style.setProperty('--c',L[3]);
+    seg.forEach(function(i,k){if(k<L[2])i.classList.add('on')});
+    $('#level').textContent=L[1];
+    $('#crack').textContent=fmtTime(a.secs);
+    ok={len:a.len,low:a.low,up:a.up,num:a.num,sym:a.sym,com:!a.common};
+  }
+  $$('#checks li').forEach(function(li){li.classList.toggle('ok',!!ok[li.dataset.k])});
+}
+$('#pw').addEventListener('input',labUpdate);
+['123456','Ahmed2010','P@ssw0rd','Tr@in-Sky-Mango-47!'].forEach(function(t){
+  var b=document.createElement('button');b.type='button';b.textContent=t;
+  b.addEventListener('click',function(){$('#pw').value=t;labUpdate()});
+  $('#ex').appendChild(b);
+});
+$('#pw').value='ahmed2010';labUpdate();
+
+/* ---------- quiz engines ---------- */
+function binGame(sel,DATA,o){
+  var st={i:0,sc:0,locked:false},box=$(sel);
+  function render(){
+    box.innerHTML='';
+    if(st.i>=DATA.length){
+      var msg=st.sc>=DATA.length-1?o.top:st.sc>=Math.ceil(DATA.length*0.6)?o.mid:o.low;
+      box.appendChild(elx('h3','','Score: '+st.sc+' out of '+DATA.length));
+      var pp=elx('p','lead',msg);pp.style.margin='10px 0';pp.style.maxWidth='none';box.appendChild(pp);
+      var again=elx('button','btn pink','Play again');again.type='button';
+      again.addEventListener('click',function(){st.i=0;st.sc=0;render()});
+      box.appendChild(again);return;
+    }
+    var q=DATA[st.i];st.locked=false;
+    var head=elx('div','row');head.style.justifyContent='space-between';
+    head.appendChild(elx('span','score',o.noun+' '+(st.i+1)+' / '+DATA.length));
+    head.appendChild(elx('span','score','Score: '+st.sc));
+    var shown=elx('div','pw',q.u);shown.style.margin='12px 0';
+    var row=elx('div','row');
+    var fb=elx('div');fb.setAttribute('aria-live','polite');fb.style.marginTop='12px';
+    [[o.yes,'lime',true],[o.no,'pink',false]].forEach(function(a){
+      var b=elx('button','btn big '+a[1],a[0]);b.type='button';
+      b.addEventListener('click',function(){
+        if(st.locked)return;st.locked=true;
+        var right=(a[2]===q.r);sfx(right?'ok':'no');if(right)st.sc++;
+        fb.appendChild(elx('div','feedback',(right?'Correct! ':'Not quite. ')+q.w));
+        var n=elx('button','btn',st.i===DATA.length-1?'See score':'Next');n.type='button';n.style.marginTop='10px';
+        n.addEventListener('click',function(){st.i++;render()});
+        fb.appendChild(n);n.focus();
+      });
+      row.appendChild(b);
+    });
+    box.appendChild(head);box.appendChild(shown);box.appendChild(row);box.appendChild(fb);
+  }
+  render();
+}
+function mcq(sel,DATA,o){
+  var st={i:0,sc:0,lock:false},box=$(sel);
+  function render(){
+    box.innerHTML='';
+    if(st.i>=DATA.length){
+      box.appendChild(elx('h3','','Score: '+st.sc+' / '+DATA.length));
+      var n=elx('p','lead',o.end(st.sc,DATA.length));n.style.margin='10px 0';n.style.maxWidth='none';box.appendChild(n);
+      var again=elx('button','btn pink','Play again');again.type='button';
+      again.addEventListener('click',function(){st.i=0;st.sc=0;render()});
+      box.appendChild(again);return;
+    }
+    var q=DATA[st.i];st.lock=false;
+    box.appendChild(elx('span','score','Scenario '+(st.i+1)+' / '+DATA.length+' · Score: '+st.sc));
+    var h=elx('h3','',q.q);h.style.margin='8px 0 12px';box.appendChild(h);
+    var opts=elx('div','opts');box.appendChild(opts);
+    var fb=elx('div');fb.setAttribute('aria-live','polite');fb.style.marginTop='12px';box.appendChild(fb);
+    q.o.forEach(function(t,k){
+      var b=elx('button','opt',String.fromCharCode(65+k)+'. '+t);b.type='button';
+      b.addEventListener('click',function(){
+        if(st.lock)return;st.lock=true;
+        var right=(k===q.a);sfx(right?'ok':'no');if(right)st.sc++;
+        $$('.opt',opts).forEach(function(x,j){x.disabled=true;if(j===q.a)x.classList.add('good');else if(x===b)x.classList.add('bad')});
+        fb.appendChild(elx('div','feedback',(right?'Correct! ':'Not the best choice. ')+q.w));
+        var nx=elx('button','btn',st.i===DATA.length-1?'See score':'Next');nx.type='button';nx.style.marginTop='10px';
+        nx.addEventListener('click',function(){st.i++;render()});
+        fb.appendChild(nx);nx.focus();
+      });
+      opts.appendChild(b);
+    });
+  }
+  render();
+}
+
+var SW=[
+ {u:'123456',r:false,w:'The most common password in the world. Hackers try it first.'},
+ {u:'Tr@in-Sky-Mango-47!',r:true,w:'Long, unrelated words plus symbols and numbers.'},
+ {u:'ahmed2010',r:false,w:'A name plus a year. Easy to guess.'},
+ {u:'P@ssw0rd',r:false,w:'Swapping letters for symbols is a trick hackers already know.'},
+ {u:'blue-Tractor-sings-at-3am',r:true,w:'A strange, long sentence. Easy to remember, hard to guess.'},
+ {u:'qwerty',r:false,w:'That is just the top row of the keyboard.'},
+ {u:'Purple-Camel-Drinks-Tea-92',r:true,w:'Long and random. Length is what counts.'},
+ {u:'iloveyou',r:false,w:'On every leaked-password list.'}
+];
+binGame('#swBox',SW,{noun:'Question',yes:'Strong',no:'Weak',top:"You're a password expert!",mid:'Not bad. Review the rules once more.',low:'Try the password lab again.'});
+
+var LK=[
+ {u:'https://www.instagram.com/accounts/login',r:true,w:'The owner is instagram.com, right before the first single slash.'},
+ {u:'https://instagram.com.verify-account.net/login',r:false,w:'Read right to left: the real owner is verify-account.net. The front part is decoration.'},
+ {u:'https://www.paypa1.com',r:false,w:'That is the number 1, not the letter l. One swapped character, a different website.'},
+ {u:'https://accounts.google.com',r:true,w:'"accounts" is a section of google.com.'},
+ {u:'http://free-robux-generator.xyz',r:false,w:'Free currency generators are bait. They want your password.'},
+ {u:'https://www.netflix.com',r:true,w:'The exact, official domain.'},
+ {u:'https://netflix-billing-update.co/login',r:false,w:'The owner is netflix-billing-update.co. Extra words plus a login page is a classic trap.'},
+ {u:'https://support.apple.com',r:true,w:'"support" is a section of apple.com. Still, open it yourself, not from a message.'}
+];
+binGame('#lkBox',LK,{noun:'Link',yes:'Real',no:'Fake',top:'Link detective! Nothing gets past you.',mid:'Decent. Read the owner right to left.',low:'Replay it. Focus on the words before the first slash.'});
+
+var SC=[
+ {q:"A friend posts an embarrassing photo of a classmate in the class group. Everyone is laughing. What do you do?",o:["Laugh and react so you don't feel left out","Report it to the admin and message your classmate to support them","Post it in another group"],a:1,w:"Laughing or staying quiet makes it grow. Reporting and supporting stop it."},
+ {q:"Someone makes an account in your name and posts nasty things.",o:["Make a fake account and insult them back","Screenshot it, report it, and tell a trusted adult","Delete all your accounts and stay quiet"],a:1,w:"Proof, report, adult. In that order."},
+ {q:"You get a threatening private message from an anonymous account.",o:["Reply with a bigger threat","Save the message, block and report, and tell your family","Delete it and forget about it"],a:1,w:"Deleting destroys the proof. Save it and report."},
+ {q:"You see a classmate being bullied in the comments.",o:["Scroll past, it's not your business","Message them your support and report the comments","Write a sarcastic comment to fit in"],a:1,w:"A bystander who acts makes a huge difference."}
+];
+mcq('#scBox',SC,{end:function(s,t){return s===t?'Perfect! You are the bystander who makes a difference.':s>=2?'Good. Review the "If it happens to you" steps.':'Go over the four steps again and you will be fine.'}});
+
+var SCAMQ=[
+ {q:'A creator messages you: “You won a phone! Pay a small delivery fee in 10 minutes.” Safest move?',o:['Pay quickly so you do not lose the prize','Check the creator’s official page yourself. Do not pay','Send your ID so they can prove it is you'],a:1,w:'Unexpected prize + urgency + a fee = warning signs.'},
+ {q:'A friend asks you to forward the login code you just received. What now?',o:['Send it, it is your friend','Ask for their password first','Do not share it. Contact your friend another way and tell an adult'],a:2,w:'Their account may be taken over. One-time codes are only for you.'},
+ {q:'A game site promises free currency if you sign in with your game password.',o:['Use the official game app or site instead','Try it with your usual password','Test it with a friend’s account'],a:0,w:'Never enter your password on an offer page.'},
+ {q:'A buyer says they paid and asks you to read them a code to “release” the money.',o:['Read the code so the payment arrives','Check payments only in the official app and never share the code','Send a screenshot of your bank card'],a:1,w:'A one-time code can approve access or a payment.'},
+ {q:'A job offer asks for an upfront fee and bank details before explaining the job.',o:['Pay the fee, jobs are competitive','Share only the bank details','Pause, do not pay, and check with a trusted adult'],a:2,w:'Upfront fees and sensitive details are major warning signs.'},
+ {q:'An email says your account closes in 30 minutes unless you click a link.',o:['Click quickly to save it','Skip the link. Open the official app or type the website yourself','Reply and ask if it is real'],a:1,w:'Urgency plus a link is the classic phishing combo.'},
+ {q:'Someone you met online threatens to share a private photo unless you pay.',o:['Pay once to make it stop','Do not pay. Keep proof, block, report, tell an adult','Delete everything and say nothing'],a:1,w:'Paying rarely ends it. It is not your fault.'}
+];
+mcq('#scamBox',SCAMQ,{end:function(s,t){return s===t?'Excellent spotting. Keep pausing and verifying.':'Good practice. Stop, check through an official channel, tell someone you trust.'}});
+
+/* ---------- addiction self check ---------- */
+var AD=["I check my phone before I even get out of bed.","I check for notifications when nothing came in.","I stay on longer than planned. Every time.","I get anxious when my phone is far away.","My bedtime slips because of social media.","I put things off for “one more minute”.","I judge myself by the number of likes.","I tried to cut back and couldn't."];
+AD.forEach(function(t){
+  var b=elx('button','chip',t);b.type='button';b.setAttribute('aria-pressed','false');
+  b.addEventListener('click',function(){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');addUpdate()});
+  $('#chips').appendChild(b);
+});
+function addUpdate(){
+  var n=$$('#chips [aria-pressed="true"]').length;
+  $('#addBar').style.width=(n/AD.length*100)+'%';
+  $('#addBar').style.background=n<=2?'#2BC48A':n<=5?'#FFD21F':'#FF4F9A';
+  $('#addRes').textContent=n===0?'Tick what applies to you.':n<=2?n+' of 8: you hold the phone. It does not hold you.':n<=5?n+' of 8: pay attention. Try one tip.':n+' of 8: time for a detox. Talk to someone close.';
+}
+
+/* ---------- calculator ---------- */
+function calc(){
+  var h=parseFloat($('#hrs').value);
+  $('#hrsOut').textContent=h;
+  $('#sHY').textContent=Math.round(h*365).toLocaleString('en-US');
+  $('#sDY').textContent=Math.round(h*365/16);
+  $('#sY50').textContent=(Math.round(h*50/16*10)/10);
+  $('#sBook').textContent=Math.round(h*365/6);
+  var pct=Math.round(h/16*100);
+  $('#pctBar').style.width=pct+'%';
+  $('#pctBar').style.background=pct<15?'#2BC48A':pct<30?'#FFD21F':'#FF4F9A';
+  $('#pctTxt').textContent=pct+'% of your waking time';
+}
+$('#hrs').addEventListener('input',calc);calc();
+
+/* ---------- whack-a-notification ---------- */
+var W={run:false,score:0,miss:0,time:15,t1:null,t2:null};
+var APPS=['📩 New message','❤️ 12 likes','🔔 New story','🔥 Trending now','👀 Someone viewed your story','📢 Live now','💬 You were mentioned'];
+function wStop(){W.run=false;clearInterval(W.t1);clearInterval(W.t2);$$('#arena .notif').forEach(function(n){n.remove()})}
+function wSpawn(){
+  if(!W.run)return;
+  var b=document.createElement('button');b.type='button';b.className='notif';
+  b.textContent=APPS[Math.floor(Math.random()*APPS.length)];
+  b.style.left=(4+Math.random()*50)+'%';b.style.top=(6+Math.random()*78)+'%';
+  var hit=false;
+  b.addEventListener('click',function(){if(hit||!W.run)return;hit=true;W.score++;sfx('hit');$('#wScore').textContent=W.score;b.remove()});
+  setTimeout(function(){if(!hit&&b.parentNode){b.remove();if(W.run){W.miss++;$('#wMiss').textContent=W.miss}}},1200);
+  $('#arena').appendChild(b);
+}
+function wStart(){
+  wStop();W={run:true,score:0,miss:0,time:15,t1:null,t2:null};
+  $('#wScore').textContent=0;$('#wMiss').textContent=0;$('#wTime').textContent=15;ring(1);
+  $('#wOver').hidden=true;
+  W.t1=setInterval(wSpawn,520);
+  W.t2=setInterval(function(){
+    W.time--;$('#wTime').textContent=W.time;ring(W.time/15);
+    if(W.time<=0){
+      var s=W.score,m=W.miss;wStop();sfx('end');ring(0);
+      $('#wOver').hidden=false;
+      $('#wOver').innerHTML='<h3 style="color:var(--lime)">Time!</h3><p>You hit '+s+' and missed '+m+'.</p><p>That was 15 seconds. Imagine a whole day.</p><button class="btn lime big" id="wStart" type="button">Again</button>';
+      $('#wStart').addEventListener('click',wStart);
+      $('#wMsg').innerHTML='<p>The fix: Do Not Disturb while you study.</p>';
+    }
+  },1000);
+}
+$('#wStart').addEventListener('click',wStart);
+function stopAll(){wStop();if($('#wOver')&&$('#wOver').hidden===true){$('#wOver').hidden=false}}
+
+/* ---------- red flag hunt ---------- */
+var FLAGS=[
+ 'Look-alike sender: "acc0unt" has a zero.',
+ 'Panic deadline. Urgency stops you thinking.',
+ 'Generic greeting. Real services know your name.',
+ 'The link is not the official site. Type the address yourself.',
+ 'Asking for a code. Real companies never need it.'
+];
+var flagsFound={};
+function flagUpdate(){
+  var ids=Object.keys(flagsFound).map(Number).sort();
+  $('#flagN').textContent=ids.length+' / '+FLAGS.length;
+  var ul=$('#flagList');ul.innerHTML='';
+  ids.forEach(function(i){ul.appendChild(elx('li','',FLAGS[i]))});
+  $$('.flag').forEach(function(b){b.classList.toggle('found',!!flagsFound[b.dataset.f])});
+  $('#flagMsg').textContent=ids.length===FLAGS.length?'All 5 found. You read it like a pro.':ids.length?'Keep hunting...':'Tap the suspicious parts.';
+}
+$$('.flag').forEach(function(b){b.addEventListener('click',function(){flagsFound[b.dataset.f]=true;sfx('hit');flagUpdate()})});
+$('#flagAll').addEventListener('click',function(){FLAGS.forEach(function(_,i){flagsFound[i]=true});flagUpdate()});
+$('#flagReset').addEventListener('click',function(){flagsFound={};flagUpdate()});
+
+/* ---------- hands-up opener ---------- */
+var HANDS=['use the same password on more than one account.','got a message saying you won something you never entered.','clicked a link and thought: wait, was that safe?','checked your phone in the last ten minutes.','saw someone get picked on online and scrolled past.'];
+var hd={i:0};
+function handRender(){
+  var box=$('#handBox');box.innerHTML='';
+  if(hd.i>=HANDS.length){
+    box.appendChild(elx('h3','','Still have a hand up?'));
+    var t=elx('p','crack','Then this talk is for you.');t.style.margin='10px 0';box.appendChild(t);
+    var r=elx('div','row');
+    var go1=elx('button','btn big','Start →');go1.type='button';go1.setAttribute('data-next','');
+    var again=elx('button','btn paper','Again');again.type='button';
+    again.addEventListener('click',function(){hd.i=0;handRender()});
+    r.appendChild(go1);r.appendChild(again);box.appendChild(r);return;
+  }
+  box.appendChild(elx('span','score','Hand up ('+(hd.i+1)+' / '+HANDS.length+') if you...'));
+  var c=elx('p','crack',HANDS[hd.i]);c.style.margin='10px 0 14px';box.appendChild(c);
+  var nb=elx('button','btn lime',hd.i===HANDS.length-1?'Last one →':'Next →');nb.type='button';
+  nb.addEventListener('click',function(){hd.i++;handRender()});
+  box.appendChild(nb);
+}
+handRender();
+
+/* ---------- final pledge ---------- */
+var PL=['Turn on 2FA for my email and social accounts.','Change one password I reuse.','Never share a login code, even with “support”.','Check the link before I click it.','Save proof, report, and tell someone about bullying or blackmail.','Mute notifications. Phone out of bed.'];
+var plDone=false;
+PL.forEach(function(t){
+  var b=elx('button','chip',t);b.type='button';b.setAttribute('aria-pressed','false');
+  b.addEventListener('click',function(){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');plUpdate()});
+  $('#pledgeChips').appendChild(b);
+});
+function plUpdate(){
+  var n=$$('#pledgeChips [aria-pressed="true"]').length;
+  $('#pledgeBar').style.width=Math.min(100,n/3*100)+'%';
+  $('#pledgeBar').style.background=n>=3?'#2BC48A':'#FFD21F';
+  $('#pledgeRes').textContent=n===0?'Pick three or more.':n<3?n+' of 3. Keep going.':'Pledge locked in ('+n+'). Screenshot it and challenge a friend.';
+  if(n>=3&&!plDone){plDone=true;confetti()}
+  if(n<3)plDone=false;
+}
+
+/* ---------- confetti ---------- */
+function confetti(){sfx('win');
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var cols=['#FF4F9A','#2EDCFF','#C9FF2F','#FFD21F','#FFF6DD'];
+  for(var i=0;i<70;i++){
+    var sp=document.createElement('span');sp.className='confetti';
+    sp.style.left=Math.random()*100+'vw';
+    sp.style.background=cols[i%cols.length];
+    sp.style.animationDelay=(Math.random()*.8)+'s';
+    sp.style.animationDuration=(2+Math.random()*1.5)+'s';
+    document.body.appendChild(sp);
+    setTimeout(function(el){el.remove()}.bind(null,sp),4500);
+  }
+}
+$('#party').addEventListener('click',confetti);
+
+/* ---------- zoom + swipe ---------- */
+function toggleZoom(){document.documentElement.classList.toggle('big')}
+$('#zoom').addEventListener('click',toggleZoom);
+var tx0=null,ty0=null;
+document.addEventListener('touchstart',function(e){
+  if(e.target.closest('input,.arena,.flag'))return;
+  tx0=e.touches[0].clientX;ty0=e.touches[0].clientY;
+},{passive:true});
+document.addEventListener('touchend',function(e){
+  if(tx0===null)return;
+  var dx=e.changedTouches[0].clientX-tx0,dy=e.changedTouches[0].clientY-ty0;
+  tx0=null;
+  if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*2){if(dx<0)advance();else go(cur-1,true)}
+},{passive:true});
+
+/* ---------- sound ---------- */
+var AC=null,muted=false;
+function tone(f,t,d,type,g){
+  var o=AC.createOscillator(),v=AC.createGain(),t0=AC.currentTime+t;
+  o.type=type||'sine';o.frequency.value=f;
+  v.gain.setValueAtTime(0.0001,t0);v.gain.exponentialRampToValueAtTime(g||0.12,t0+0.01);v.gain.exponentialRampToValueAtTime(0.0001,t0+d);
+  o.connect(v);v.connect(AC.destination);o.start(t0);o.stop(t0+d+0.02);
+}
+function sfx(k){
+  if(muted)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended')AC.resume();
+    if(k==='ok'){tone(660,0,.12);tone(880,.12,.2)}
+    else if(k==='no'){tone(160,0,.3,'sawtooth',.07);tone(120,.12,.3,'sawtooth',.07)}
+    else if(k==='hit'){tone(540,0,.07,'square',.05)}
+    else if(k==='end'){tone(440,0,.15);tone(330,.15,.15);tone(220,.3,.3)}
+    else if(k==='win'){[523,659,784,1047].forEach(function(f,i){tone(f,i*.11,.2)})}
+  }catch(e){}
+}
+function setMuted(m){muted=m;$('#snd').textContent=m?'🔇':'🔊';$('#snd').setAttribute('aria-pressed',m?'true':'false')}
+$('#snd').addEventListener('click',function(){setMuted(!muted)});
+function ring(f){var r=$('#ringFg');if(r)r.style.strokeDashoffset=String(113.1*(1-Math.max(0,Math.min(1,f))))}
+
+/* ---------- reveal mode ---------- */
+function setReveal(on){rv.on=on;$('#rvBtn').setAttribute('aria-pressed',on?'true':'false');go(cur)}
+$('#rvBtn').addEventListener('click',function(){setReveal(!rv.on)});
+
+/* ---------- dark theme ---------- */
+function setDark(on){
+  document.documentElement.classList.toggle('dark',on);
+  $('#dk').setAttribute('aria-pressed',on?'true':'false');
+  applyWorld(cur);
+  try{localStorage.setItem('so-dark',on?'1':'0')}catch(e){}
+}
+$('#dk').addEventListener('click',function(){setDark(!document.documentElement.classList.contains('dark'))});
+try{if(localStorage.getItem('so-dark')==='1')setDark(true)}catch(e){}
+
+/* ---------- room vote counter ---------- */
+var V=[0,0,0],vEls=[];
+['A','B','C'].forEach(function(L,i){
+  var r=elx('div','vrow');r.appendChild(elx('span','vl',L));
+  var bar=elx('div','vbar'),f=document.createElement('i');bar.appendChild(f);r.appendChild(bar);
+  var c=elx('span','vc','0');r.appendChild(c);
+  var bt=elx('div','vbtns');
+  [['+',1],['+10',10],['−',-1]].forEach(function(a){
+    var b=elx('button','vbtn',a[0]);b.type='button';b.setAttribute('aria-label',L+' '+a[0]);
+    b.addEventListener('click',function(){V[i]=Math.max(0,V[i]+a[1]);vRender()});
+    bt.appendChild(b);
+  });
+  r.appendChild(bt);$('#vRows').appendChild(r);vEls.push([f,c]);
+});
+function vRender(){
+  var mx=Math.max(1,V[0],V[1],V[2]),tot=V[0]+V[1]+V[2];
+  vEls.forEach(function(e,i){e[0].style.width=(V[i]/mx*100)+'%';e[1].textContent=V[i]});
+  $('#vTotal').textContent='Total '+tot;
+}
+function vReset(){V=[0,0,0];vRender()}
+function vToggle(on){var p=$('#votes');p.hidden=(on===undefined?!p.hidden:!on);$('#vBtn').setAttribute('aria-pressed',p.hidden?'false':'true')}
+$('#vBtn').addEventListener('click',function(){vToggle()});
+$('#vClose').addEventListener('click',function(){vToggle(false)});
+$('#vReset').addEventListener('click',vReset);
+document.addEventListener('keydown',function(e){
+  var t=e.target;
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;
+  var k=e.key.toLowerCase();
+  if(k==='b')toggleZoom();
+  else if(k==='r')setReveal(!rv.on);
+  else if(k==='v')vToggle();
+  else if(k==='m')setMuted(!muted);
+  else if(k==='d')setDark(!document.documentElement.classList.contains('dark'));
+  else if(!$('#votes').hidden&&(k==='1'||k==='2'||k==='3')){V[+k-1]++;vRender()}
+  else if(!$('#votes').hidden&&k==='0')vReset();
+});
+
+/* ---------- start ---------- */
+var start=0;
+try{var h=parseInt((location.hash||'').slice(1),10);if(h>=1&&h<=slides.length)start=h-1}catch(e){}
+go(start);
+})();
+</script>
+</body>
+</html>
